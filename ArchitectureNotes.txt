@@ -1,0 +1,22 @@
+NotificationService integration choice
+-------------------------------------
+I would choose an asynchronous integration pattern.
+
+Why:
+- Completing a task should stay fast and reliable even if email delivery is slow or temporarily unavailable.
+- The Task Service should not be tightly coupled to the NotificationService lifecycle.
+- Asynchronous messaging improves resilience, retry handling, and scalability.
+
+Recommended approach:
+- The Task Service publishes a TaskCompleted integration event.
+- A NotificationService subscribes to that event and sends the email independently.
+
+Suggested technologies:
+- RabbitMQ as the message broker for event-driven communication.
+- ASP.NET Core BackgroundService in NotificationService to consume messages.
+- HTTP/REST can still be used for administrative or query operations, but not as the primary mechanism for completion notifications.
+
+Why not synchronous HTTP/REST for this case:
+- If NotificationService is down, task completion could fail or be delayed.
+- It increases latency for the API endpoint.
+- It creates tighter runtime coupling between services.
